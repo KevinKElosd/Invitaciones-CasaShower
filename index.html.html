@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Casa Shower Valentina & Kevin</title>
+
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;500;700&display=swap" rel="stylesheet">
+</head>
+
+<body>
+
+    <div id="notificacion"></div>
+
+    <audio loop id="musica">
+        <source src="1.mp3" type="audio/mpeg">
+    </audio>
+
+    <div class="portada">
+        <h1>💍 Nuestro hogar una bendición de Dios</h1>
+        <p>Casa Shower Valentina & Kevin</p>
+
+        <button class="boton" onclick="entrar()">Entrar</button>
+        <button class="boton" onclick="toggleMusica()">🎵 Música</button>
+    </div>
+
+    <div class="galeria">
+
+        <div class="flip-card">
+            <div class="flip-inner">
+                <div class="flip-front">
+                    <img src="foto1.jpg.jpeg">
+                </div>
+                <div class="flip-back">
+                    💖 Nuestro amor es el comienzo de nuestro hogar
+                </div>
+            </div>
+        </div>
+
+        <div class="flip-card">
+            <div class="flip-inner">
+                <div class="flip-front">
+                    <img src="foto2.jpg.jpeg">
+                </div>
+                <div class="flip-back">
+                    🏡 Gracias por acompañarnos en este nuevo capítulo
+                </div>
+            </div>
+        </div>
+
+        <div class="flip-card">
+            <div class="flip-inner">
+                <div class="flip-front">
+                    <img src="foto3.jpg.jpeg">
+                </div>
+                <div class="flip-back">
+                    ✨ Su presencia y cariño hacen este momento especial
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="container">
+
+        <div id="contador"></div>
+        <div id="lista"></div>
+
+        <h2>📝 Otros regalos</h2>
+
+        <input id="otroRegalo" placeholder="Escribe el regalo que deseas dar">
+        <button onclick="agregarOtro()">Agregar</button>
+
+        <br><br>
+
+        <button onclick="verOtros()">👁 Ver otros regalos</button>
+
+        <div id="listaOtros" class="listaOtros"></div>
+
+        <br><br>
+
+        <button onclick="adminLogin()">🔒 Panel Administrador</button>
+
+    </div>
+
+    <script>
+
+        /* TU LOGICA ORIGINAL SIN MODIFICAR */
+
+        let categorias = {
+            "🍳 Cocina": [
+                "🍟 Air fryer", "🥤 Licuadora", "🥘 Olla a presión", "🍽️ Vajilla", "🍳 Sartenes",
+                "🥛 Juego de vasos y mugs", "🍲 Juego de ollas", "🥪 Sandwichera", "🍴 Juego de cubiertos",
+                "🥣 Batidora", "🍲 Refractarias", "📟 Microondas", "🍞 Tostadora", "☕ Cafetera",
+                "🍵 Tazas y cuchillos", "🧂 Recipientes para utensilios", "🥄 Utensilios de cocina"
+            ],
+            "🚿 Baño": [
+                "🛁 Juego de baño", "🛁 Juego de baño", "🧻 Juego de toallas", "🧻 Juego de toallas", "🧴 Accesorios para baño"
+            ],
+            "🏡 Hogar": [
+                "🛏️ Sábanas", "🛏️ Sábanas", "🛏️ Sábanas", "🛌 Edredón", "🛌 Edredón", "🛌 Edredón",
+                "🧣 Cobija", "🧣 Cobija", "🧣 Cobija", "🛌 Almohadas", "🪟 Tapete para sala",
+                "🗑️ Cestos de basura", "🖼️ Cuadros decorativos", "👕 Plancha de ropa",
+                "🏠 Decoraciones", "🛠️ Herramientas"
+            ]
+        };
+
+        let separados = JSON.parse(localStorage.getItem("separados")) || [];
+        let otrosRegalos = JSON.parse(localStorage.getItem("otros")) || [];
+
+        function guardar() {
+            localStorage.setItem("separados", JSON.stringify(separados));
+            localStorage.setItem("otros", JSON.stringify(otrosRegalos));
+        }
+
+        function mostrar() {
+
+            let lista = document.getElementById("lista");
+            lista.innerHTML = "";
+
+            for (let categoria in categorias) {
+
+                let div = document.createElement("div");
+                div.className = "categoria";
+
+                let titulo = document.createElement("h2");
+                titulo.innerText = categoria;
+                div.appendChild(titulo);
+
+                categorias[categoria].forEach((regalo, index) => {
+
+                    let id = categoria + "_" + index;
+
+                    let card = document.createElement("div");
+                    card.className = "card";
+
+                    let texto = document.createElement("span");
+                    texto.innerText = regalo;
+
+                    let btn = document.createElement("button");
+
+                    if (separados.includes(id)) {
+                        btn.innerText = "Separado";
+                        btn.disabled = true;
+                        btn.className = "separado";
+                    } else {
+                        btn.innerText = "Separar";
+                        btn.onclick = () => separar(id, regalo);
+                    }
+
+                    card.appendChild(texto);
+                    card.appendChild(btn);
+                    div.appendChild(card);
+
+                });
+
+                lista.appendChild(div);
+            }
+
+            document.getElementById("contador").innerText =
+                "🎁 Regalos separados: " + separados.length;
+        }
+
+        function separar(id, regalo) {
+
+            separados.push(id);
+
+            guardar();
+            mostrar();
+
+            confeti();
+            notificar("🎁 Un invitado reservó " + regalo);
+        }
+
+        function agregarOtro() {
+
+            let texto = document.getElementById("otroRegalo").value;
+
+            if (texto === "") return;
+
+            otrosRegalos.push(texto);
+
+            guardar();
+
+            document.getElementById("otroRegalo").value = "";
+
+            notificar("🎁 Un invitado agregó un regalo");
+
+            verOtros();
+        }
+
+        function verOtros() {
+
+            let cont = document.getElementById("listaOtros");
+
+            cont.innerHTML = "<h3>📦 Otros regalos reservados</h3>";
+
+            otrosRegalos.forEach(r => {
+
+                let item = document.createElement("div");
+                item.className = "itemOtro";
+                item.innerText = "🎁 " + r;
+
+                cont.appendChild(item);
+
+            });
+        }
+
+        function adminLogin() {
+
+            let clave = prompt("Contraseña administrador");
+
+            if (clave === "KevinValentina26") {
+
+                if (confirm("¿Reiniciar todos los regalos?")) {
+
+                    localStorage.clear();
+                    separados = [];
+                    otrosRegalos = [];
+
+                    mostrar();
+                    verOtros();
+                }
+
+            } else {
+                alert("Contraseña incorrecta");
+            }
+        }
+
+        function notificar(texto) {
+
+            let n = document.getElementById("notificacion");
+            n.innerText = "🔔 " + texto;
+            n.classList.add("mostrar");
+
+            setTimeout(() => {
+                n.classList.remove("mostrar");
+            }, 4000);
+        }
+
+        function confeti() {
+
+            for (let i = 0; i < 70; i++) {
+
+                let c = document.createElement("div");
+                c.className = "confeti";
+
+                c.style.left = Math.random() * 100 + "%";
+                c.style.background = "hsl(" + Math.random() * 360 + "deg,70%,60%)";
+
+                document.body.appendChild(c);
+
+                setTimeout(() => c.remove(), 3000);
+            }
+        }
+
+        function toggleMusica() {
+            let m = document.getElementById("musica");
+            m.paused ? m.play() : m.pause();
+        }
+
+        function entrar() {
+            window.scrollTo({ top: 600, behavior: "smooth" });
+        }
+
+        mostrar();
+        verOtros();
+
+    </script>
+
+</body>
+</html>
